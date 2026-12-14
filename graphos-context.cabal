@@ -1,0 +1,88 @@
+cabal-version:      3.0
+name:               graphos-context
+version:            0.1.0.0
+synopsis:           LLM context-graph selection and token-budgeted formatting
+description:
+  Select the part of a code knowledge graph that is relevant to a question
+  (seed matching, bounded expansion, recency boosts, noise filtering) and
+  format it for a language-model prompt under a token budget. Operates on
+  graphos-types graphs. Extracted from the Graphos repository.
+homepage:           https://github.com/jeremiepas/graphos-context
+bug-reports:        https://github.com/jeremiepas/graphos-context/issues
+license:            MIT
+license-file:       LICENSE
+author:             jeremie de pas
+maintainer:         jeremiedepas@gmail.com
+copyright:          2026 jeremie de pas
+category:           Graphs, AI
+build-type:         Simple
+tested-with:        GHC == 9.10.3
+extra-doc-files:    README.md
+                    CHANGELOG.md
+
+source-repository head
+  type:     git
+  location: https://github.com/jeremiepas/graphos-context.git
+
+flag dev
+  description: Development mode: turn warnings into errors.
+  default:     False
+  manual:      True
+
+common shared
+  default-language:   Haskell2010
+  default-extensions: LambdaCase
+                      DeriveGeneric
+                      OverloadedStrings
+                      TypeApplications
+  ghc-options:        -Wall -Wcompat -Wincomplete-uni-patterns
+                      -Wincomplete-record-updates -Wredundant-constraints
+  if flag(dev)
+    ghc-options:      -Werror
+
+library
+  import:           shared
+  hs-source-dirs:   src
+  exposed-modules:
+    Graphos.Context
+    Graphos.Context.Format
+    Graphos.Context.Select
+    Graphos.Context.Temporal
+    Graphos.Context.TemporalConfig
+  build-depends:
+      base           >= 4.17 && < 5
+    , graphos-types  >= 0.2 && < 0.3
+    , aeson          >= 2.0 && < 2.3
+    , containers     >= 0.6 && < 0.8
+    , text           >= 1.2 && < 2.2
+    , text-short     >= 0.1.6 && < 0.2
+    , time           >= 1.11 && < 1.15
+    , vector         >= 0.12 && < 0.14
+
+test-suite graphos-context-test
+  import:             shared
+  type:               exitcode-stdio-1.0
+  hs-source-dirs:     tests
+  main-is:            Spec.hs
+  other-modules:
+    Graphos.Context.ConversationSpec
+    Graphos.Context.FormatBudgetSpec
+    Graphos.Context.FormatHintsSpec
+    Graphos.Context.FormatSpec
+    Graphos.Context.SelectNoiseSpec
+    Graphos.Context.SelectSpec
+    Graphos.Context.TemporalSpec
+    Graphos.ContextSpec
+  build-tool-depends: hspec-discover:hspec-discover >= 2.10 && < 2.12
+  ghc-options:        -threaded -rtsopts -with-rtsopts=-N
+  build-depends:
+      base           >= 4.17 && < 5
+    , graphos-context
+    , graphos-types  >= 0.2 && < 0.3
+    , aeson          >= 2.0 && < 2.3
+    , containers     >= 0.6 && < 0.8
+    , text           >= 1.2 && < 2.2
+    , text-short     >= 0.1.6 && < 0.2
+    , time           >= 1.11 && < 1.15
+    , QuickCheck     >= 2.14 && < 2.17
+    , hspec          >= 2.10 && < 2.12
